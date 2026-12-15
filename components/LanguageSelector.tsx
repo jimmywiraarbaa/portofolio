@@ -1,7 +1,6 @@
 'use client';
 
 import { useLanguage } from '@/contexts/LanguageContext';
-import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -30,7 +29,7 @@ export function LanguageSelector() {
 
       setDropdownPosition({
         top: rect.bottom + 8,
-        left: isMobile ? rect.left : rect.right - 120, // Mobile: align left, Desktop: align right
+        left: isMobile ? rect.left : rect.right - 120,
         width: 120,
       });
     }
@@ -74,68 +73,57 @@ export function LanguageSelector() {
 
   const currentLanguage = languages.find((l) => l.code === language);
 
-  const dropdownContent = (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          ref={dropdownRef}
-          initial={{ opacity: 0, y: -10, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -10, scale: 0.95 }}
-          transition={{ duration: 0.2, ease: [0.25, 0.4, 0.25, 1] }}
-          className="fixed z-[9999] max-w-[calc(100vw-2rem)]"
-          style={{
-            top: `${dropdownPosition.top}px`,
-            left: `${dropdownPosition.left}px`,
-            width: `${dropdownPosition.width}px`,
-          }}
-        >
-          <div
-            className="bg-[var(--background)] border border-[var(--foreground)]/20 rounded-lg overflow-hidden shadow-2xl"
-            style={{ backdropFilter: 'blur(20px)' }}
+  const dropdownContent = isOpen ? (
+    <div
+      ref={dropdownRef}
+      className="fixed z-[9999] max-w-[calc(100vw-2rem)]"
+      style={{
+        top: `${dropdownPosition.top}px`,
+        left: `${dropdownPosition.left}px`,
+        width: `${dropdownPosition.width}px`,
+      }}
+    >
+      <div
+        className="bg-[var(--background)] border border-[var(--foreground)]/20 rounded-lg overflow-hidden shadow-2xl"
+        style={{ backdropFilter: 'blur(20px)' }}
+      >
+        {languages.map((lang) => (
+          <button
+            key={lang.code}
+            onClick={() => handleLanguageChange(lang.code as 'id' | 'en')}
+            className={`flex items-center gap-2 px-4 py-2.5 text-sm transition-all duration-200 w-full text-left ${
+              language === lang.code
+                ? 'text-[var(--foreground)] bg-[var(--foreground)]/10'
+                : 'text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5'
+            }`}
           >
-            {languages.map((lang) => (
-              <button
-                key={lang.code}
-                onClick={() => handleLanguageChange(lang.code as 'id' | 'en')}
-                className={`flex items-center gap-2 px-4 py-2.5 text-sm transition-all duration-200 w-full text-left ${
-                  language === lang.code
-                    ? 'text-[var(--foreground)] bg-[var(--foreground)]/10'
-                    : 'text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5'
-                }`}
-              >
-                <span className="text-base">{lang.flag}</span>
-                <span className="font-medium">{lang.label}</span>
-                {language === lang.code && (
-                  <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="ml-auto"
-                  >
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M4 8L6.5 10.5L12 5"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </motion.span>
-                )}
-              </button>
-            ))}
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
+            <span className="text-base">{lang.flag}</span>
+            <span className="font-medium">{lang.label}</span>
+            {language === lang.code && (
+              <span className="ml-auto">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4 8L6.5 10.5L12 5"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+    </div>
+  ) : null;
 
   return (
     <div className="relative overflow-visible">
@@ -149,10 +137,8 @@ export function LanguageSelector() {
       >
         <span>{currentLanguage?.flag}</span>
         <span>{currentLanguage?.label}</span>
-        <motion.span
-          animate={{ rotate: isOpen ? 180 : 0 }}
-          transition={{ duration: 0.2 }}
-          className="ml-1"
+        <span
+          className={`ml-1 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
         >
           <svg
             width="12"
@@ -160,6 +146,7 @@ export function LanguageSelector() {
             viewBox="0 0 12 12"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
           >
             <path
               d="M3 4.5L6 7.5L9 4.5"
@@ -169,11 +156,11 @@ export function LanguageSelector() {
               strokeLinejoin="round"
             />
           </svg>
-        </motion.span>
+        </span>
       </button>
 
-      {/* Dropdown Portal - renders outside navbar container after mount to avoid hydration mismatch */}
-      {mounted && createPortal(dropdownContent, document.body)}
+      {/* Dropdown Portal - renders outside navbar container after mount */}
+      {mounted && dropdownContent && createPortal(dropdownContent, document.body)}
     </div>
   );
 }

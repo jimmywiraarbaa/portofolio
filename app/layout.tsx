@@ -35,6 +35,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Jimmy Wira Arbaa", url: "https://www.linkedin.com/in/jimmy-wira-arbaa/" }],
   creator: "Jimmy Wira Arbaa",
+  icons: {
+    icon: "/images/cool-duck.png",
+  },
   alternates: { canonical: '/' },
   openGraph: {
     title: "Jimmy Wira Arbaa — Full-Stack & AI Engineer",
@@ -88,7 +91,7 @@ export default function RootLayout({
             }),
           }}
         />
-        {/* Anti-FOUC: apply dark class before paint */}
+        {/* Anti-FOUC theme + strip edge-injected comments/whitespace in <head> before React 19 hydrates */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -96,6 +99,14 @@ export default function RootLayout({
                 var t = localStorage.getItem('theme');
                 if (t !== 'light') {
                   document.documentElement.classList.add('dark');
+                }
+                var h = document.head;
+                for (var n = h.firstChild; n;) {
+                  var next = n.nextSibling;
+                  if (n.nodeType === 8 || (n.nodeType === 3 && !n.nodeValue.trim())) {
+                    h.removeChild(n);
+                  }
+                  n = next;
                 }
               })();
             `,
@@ -109,7 +120,6 @@ export default function RootLayout({
           type="font/woff2"
           crossOrigin="anonymous"
         />
-        <link rel="icon" type="image/png" href="/images/cool-duck.png" />
       </head>
       <body className="font-dm-sans antialiased" suppressHydrationWarning>
         <ThemeProvider>
