@@ -1,7 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { FadeIn, ParallaxText } from "./motion";
+import { FadeIn } from "./motion/FadeIn";
 import Image from "next/image";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -29,16 +28,7 @@ const techColors: Record<string, string> = {
   python: "#F7CA3F",
 };
 
-/**
- * Intro section with parallax text and fade-in animations
- *
- * Features:
- * - Large editorial typography
- * - Generous whitespace
- * - Scroll-triggered animations
- * - Tech stack logos grid
- */
-export function Intro({ heading, subHeading, techStack }: IntroProps) {
+export function Intro({ techStack }: IntroProps) {
   const { t } = useLanguage();
 
   return (
@@ -65,19 +55,22 @@ export function Intro({ heading, subHeading, techStack }: IntroProps) {
         </FadeIn>
 
         {/* Tech Stack Grid */}
-        <FadeIn delay={0.4}>
+        <FadeIn delay={0.3}>
           <div className="grid grid-cols-3 md:grid-cols-6 gap-8 md:gap-16 lg:gap-40 max-w-3xl mx-auto">
             {techStack.map((tech, index) => (
-              <motion.div
+              <div
                 key={index}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.5 + index * 0.1, duration: 0.4 }}
                 className="flex flex-col items-center gap-3 group"
               >
-                <div className="w-14 h-14 md:w-[104px] md:h-[104px] relative flex items-center justify-center" style={{"--tech-color": techColors[tech.icon]} as React.CSSProperties}>
+                <div
+                  className="w-14 h-14 md:w-[104px] md:h-[104px] relative flex items-center justify-center"
+                  style={{ "--tech-color": techColors[tech.icon] } as React.CSSProperties}
+                >
                   {/* Background color circle on hover */}
-                  <div className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 scale-90 group-hover:scale-100" style={{backgroundColor: "var(--tech-color)"}} />
+                  <div
+                    className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 scale-90 group-hover:scale-100"
+                    style={{ backgroundColor: "var(--tech-color)" }}
+                  />
                   {/* Logo */}
                   <Image
                     src={`/logos/${tech.icon}.svg`}
@@ -89,7 +82,7 @@ export function Intro({ heading, subHeading, techStack }: IntroProps) {
                 <span className="text-sm text-[var(--muted)] group-hover:text-[var(--foreground)] transition-colors duration-300">
                   {tech.name}
                 </span>
-              </motion.div>
+              </div>
             ))}
           </div>
         </FadeIn>

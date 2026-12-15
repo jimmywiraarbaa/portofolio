@@ -1,9 +1,8 @@
 "use client";
 
-import { motion, HTMLMotionProps } from "framer-motion";
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { HTMLAttributes, ReactNode, useEffect, useRef, useState } from "react";
 
-interface ScaleInProps extends HTMLMotionProps<"div"> {
+interface ScaleInProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   delay?: number;
   duration?: number;
@@ -13,14 +12,7 @@ interface ScaleInProps extends HTMLMotionProps<"div"> {
 }
 
 /**
- * Scale-in component with scroll-triggered animation
- *
- * @param children - Content to scale in
- * @param delay - Animation delay in seconds (default: 0)
- * @param duration - Animation duration in seconds (default: 0.6)
- * @param threshold - Intersection threshold (0-1, default: 0.1)
- * @param once - Whether to animate only once (default: true)
- * @param initialScale - Initial scale value (default: 0.9)
+ * Scale-in component with scroll-triggered GPU-composited CSS transition
  */
 export function ScaleIn({
   children,
@@ -30,6 +22,7 @@ export function ScaleIn({
   once = true,
   initialScale = 0.9,
   className = "",
+  style,
   ...props
 }: ScaleInProps) {
   const [isInView, setIsInView] = useState(false);
@@ -61,23 +54,21 @@ export function ScaleIn({
   }, [once, threshold]);
 
   return (
-    <motion.div
+    <div
       ref={ref}
-      initial={{ opacity: 0, scale: initialScale }}
-      animate={
-        isInView
-          ? { opacity: 1, scale: 1 }
-          : { opacity: 0, scale: initialScale }
-      }
-      transition={{
-        duration,
-        delay,
-        ease: [0.25, 0.4, 0.25, 1],
-      }}
       className={className}
+      style={{
+        opacity: isInView ? 1 : 0,
+        transform: isInView ? "scale(1)" : `scale(${initialScale})`,
+        transitionProperty: "opacity, transform",
+        transitionDuration: `${duration}s`,
+        transitionDelay: `${delay}s`,
+        transitionTimingFunction: "cubic-bezier(0.25, 0.4, 0.25, 1)",
+        ...style,
+      }}
       {...props}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

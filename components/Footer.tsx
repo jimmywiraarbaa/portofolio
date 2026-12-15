@@ -1,6 +1,6 @@
 'use client';
 
-import { FadeIn } from './motion';
+import { FadeIn } from './motion/FadeIn';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 interface FooterProps {

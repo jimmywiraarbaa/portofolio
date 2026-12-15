@@ -1,9 +1,8 @@
 "use client";
 
-import { motion, HTMLMotionProps } from "framer-motion";
-import { ReactNode, RefObject, useEffect, useRef, useState } from "react";
+import { HTMLAttributes, ReactNode, useEffect, useRef, useState } from "react";
 
-interface FadeInProps extends HTMLMotionProps<"div"> {
+interface FadeInProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   delay?: number;
   duration?: number;
@@ -14,15 +13,7 @@ interface FadeInProps extends HTMLMotionProps<"div"> {
 }
 
 /**
- * Fade-in component with scroll-triggered animation
- *
- * @param children - Content to fade in
- * @param delay - Animation delay in seconds (default: 0)
- * @param duration - Animation duration in seconds (default: 0.8)
- * @param threshold - Intersection threshold (0-1, default: 0.1)
- * @param once - Whether to animate only once (default: true)
- * @param y - Y-axis movement in pixels (default: 30)
- * @param x - X-axis movement in pixels (default: 0)
+ * Fade-in component with scroll-triggered GPU-composited CSS transition
  */
 export function FadeIn({
   children,
@@ -33,6 +24,7 @@ export function FadeIn({
   y = 30,
   x = 0,
   className = "",
+  style,
   ...props
 }: FadeInProps) {
   const [isInView, setIsInView] = useState(false);
@@ -64,19 +56,21 @@ export function FadeIn({
   }, [once, threshold]);
 
   return (
-    <motion.div
+    <div
       ref={ref}
-      initial={{ opacity: 0, y, x }}
-      animate={isInView ? { opacity: 1, y: 0, x: 0 } : { opacity: 0, y, x }}
-      transition={{
-        duration,
-        delay,
-        ease: [0.25, 0.4, 0.25, 1], // Cubic bezier for smooth easing
-      }}
       className={className}
+      style={{
+        opacity: isInView ? 1 : 0,
+        transform: isInView ? "translate3d(0, 0, 0)" : `translate3d(${x}px, ${y}px, 0)`,
+        transitionProperty: "opacity, transform",
+        transitionDuration: `${duration}s`,
+        transitionDelay: `${delay}s`,
+        transitionTimingFunction: "cubic-bezier(0.25, 0.4, 0.25, 1)",
+        ...style,
+      }}
       {...props}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

@@ -1,9 +1,8 @@
 'use client';
 
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { useRef } from 'react';
 import Link from 'next/link';
-import { FadeIn, ScaleIn } from './motion';
+import { FadeIn } from './motion/FadeIn';
+import { ScaleIn } from './motion/ScaleIn';
 import Image from 'next/image';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -28,7 +27,6 @@ const techColors: Record<string, string> = {
   pgvector: '#336791',
 };
 
-// Normalisasi nama tech -> nama file svg di /logos (mis. "Next.js" -> "nextjs")
 function techIconSrc(tech: string): string {
   const slug = tech.toLowerCase().replace(/[\s.]/g, '');
   return `/logos/${slug}.svg`;
@@ -49,15 +47,6 @@ interface WorksProps {
   works: Work[];
 }
 
-/**
- * Selected works section with overlapping cards
- *
- * Features:
- * - Alternating layout
- * - Scale animations on scroll
- * - Large imagery with editorial typography
- * - Hover interactions
- */
 export function Works({ works }: WorksProps) {
   const { t } = useLanguage();
 
@@ -112,34 +101,19 @@ export function Works({ works }: WorksProps) {
 }
 
 function WorkItem({ work, index }: { work: Work; index: number }) {
-  const ref = useRef<HTMLDivElement>(null);
   const isEven = index % 2 === 0;
   const { t } = useLanguage();
 
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
-
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.95, 1, 0.95]);
-  const y = useTransform(scrollYProgress, [0, 1], [50, -50]);
-
   return (
     <ScaleIn delay={index * 0.1}>
-      <motion.div
-        ref={ref}
-        style={{ scale, y }}
+      <div
         className={`group relative ${
           isEven ? '' : 'md:flex md:flex-row-reverse'
         } flex flex-col md:flex-row gap-8 md:gap-16 items-center`}
       >
         {/* Image */}
         <div className="relative w-full md:w-2/3 aspect-[4/3] overflow-hidden bg-[var(--muted)]/10">
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            transition={{ duration: 0.6, ease: [0.25, 0.4, 0.25, 1] }}
-            className="relative w-full h-full"
-          >
+          <div className="relative w-full h-full transition-transform duration-700 ease-out group-hover:scale-105">
             {work.image ? (
               <Image
                 src={work.image}
@@ -155,7 +129,7 @@ function WorkItem({ work, index }: { work: Work; index: number }) {
                 </span>
               </div>
             )}
-          </motion.div>
+          </div>
 
           {/* Overlay on hover */}
           <div className="absolute inset-0 bg-[var(--foreground)]/0 group-hover:bg-[var(--foreground)]/5 transition-colors duration-500" />
@@ -177,15 +151,20 @@ function WorkItem({ work, index }: { work: Work; index: number }) {
           {/* Tech logos */}
           <div className={`flex gap-4 ${isEven ? 'md:justify-start' : 'md:justify-end'}`}>
             {work.tech.map((tech) => (
-              <div key={tech} className="w-8 h-8 relative flex items-center justify-center group" style={{"--tech-color": techColors[tech.toLowerCase()]} as React.CSSProperties}>
-                {/* Background color circle on hover */}
-                <div className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 scale-90 group-hover:scale-100" style={{backgroundColor: "var(--tech-color)"}} />
-                {/* Logo */}
+              <div
+                key={tech}
+                className="w-8 h-8 relative flex items-center justify-center group/tech"
+                style={{ '--tech-color': techColors[tech.toLowerCase()] } as React.CSSProperties}
+              >
+                <div
+                  className="absolute inset-0 rounded-full opacity-0 group-hover/tech:opacity-100 transition-all duration-300 scale-90 group-hover/tech:scale-100"
+                  style={{ backgroundColor: 'var(--tech-color)' }}
+                />
                 <Image
                   src={techIconSrc(tech)}
                   alt={tech}
                   fill
-                  className="object-contain brightness-0 dark:invert group-hover:invert opacity-60 group-hover:opacity-100 relative z-10 transition-all duration-300"
+                  className="object-contain brightness-0 dark:invert group-hover/tech:invert opacity-60 group-hover/tech:opacity-100 relative z-10 transition-all duration-300"
                 />
               </div>
             ))}
@@ -210,7 +189,7 @@ function WorkItem({ work, index }: { work: Work; index: number }) {
             </div>
           )}
         </div>
-      </motion.div>
+      </div>
     </ScaleIn>
   );
 }

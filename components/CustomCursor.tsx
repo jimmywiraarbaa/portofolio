@@ -1,23 +1,15 @@
 'use client';
 
-import { motion, useMotionValue, useSpring } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
- * Custom cursor with circle shape and difference blend effect
- *
- * Optimizations:
+ * Custom cursor with circle shape and difference blend effect (0 KB animation library)
  * - Only activates on fine-pointer (desktop) devices
- * - Uses Framer Motion useMotionValue + useSpring instead of React state (0 re-renders on mousemove)
+ * - Direct DOM transform via RAF (0 React re-renders on mousemove)
  */
 export function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
-  const [isHovering, setIsHovering] = useState(false);
-
-  const cursorX = useMotionValue(-100);
-  const cursorY = useMotionValue(-100);
-  const smoothX = useSpring(cursorX, { stiffness: 500, damping: 28, mass: 0.5 });
-  const smoothY = useSpring(cursorY, { stiffness: 500, damping: 28, mass: 0.5 });
+  const cursorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(pointer: fine) and (min-width: 768px)');
@@ -25,9 +17,38 @@ export function CustomCursor() {
 
     setEnabled(true);
 
+    let targetX = -100;
+    let targetY = -100;
+    let currentX = -100;
+    let currentY = -100;
+    let scale = 1;
+    let rafId: number | null = null;
+
+    const tick = () => {
+      currentX += (targetX - currentX) * 0.25;
+      currentY += (targetY - currentY) * 0.25;
+
+      if (cursorRef.current) {
+        cursorRef.current.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) scale(${scale})`;
+      }
+
+      if (Math.abs(targetX - currentX) > 0.2 || Math.abs(targetY - currentY) > 0.2) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    };
+
+    const scheduleTick = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
     const handleMouseMove = (e: MouseEvent) => {
-      cursorX.set(e.clientX - 12);
-      cursorY.set(e.clientY - 12);
+      targetX = e.clientX - 12;
+      targetY = e.clientY - 12;
+      scheduleTick();
     };
 
     const handleMouseOver = (e: MouseEvent) => {
@@ -39,7 +60,11 @@ export function CustomCursor() {
             target.closest('a') ||
             target.closest('button'))
       );
-      setIsHovering((prev) => (prev === hoveringInteractive ? prev : hoveringInteractive));
+      const nextScale = hoveringInteractive ? 1.5 : 1;
+      if (nextScale !== scale) {
+        scale = nextScale;
+        scheduleTick();
+      }
     };
 
     const handleMouseEnter = () => {
@@ -57,32 +82,25 @@ export function CustomCursor() {
     document.addEventListener('mouseleave', handleMouseLeave);
 
     return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseover', handleMouseOver);
       document.removeEventListener('mouseenter', handleMouseEnter);
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.body.style.cursor = 'auto';
     };
-  }, [cursorX, cursorY]);
+  }, []);
 
   if (!enabled) return null;
 
   return (
-    <motion.div
+    <div
+      ref={cursorRef}
       aria-hidden="true"
-      className="fixed top-0 left-0 w-6 h-6 rounded-full bg-white pointer-events-none z-[9998]"
+      className="fixed top-0 left-0 w-6 h-6 rounded-full bg-white pointer-events-none z-[9998] will-change-transform"
       style={{
         mixBlendMode: 'difference',
-        x: smoothX,
-        y: smoothY,
-      }}
-      animate={{
-        scale: isHovering ? 1.5 : 1,
-      }}
-      transition={{
-        type: 'spring',
-        stiffness: 300,
-        damping: 20,
+        transform: 'translate3d(-100px, -100px, 0)',
       }}
     />
   );

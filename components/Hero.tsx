@@ -102,7 +102,7 @@ export function Hero({ videos, title, tagline }: HeroProps) {
           video.load();
         }
       }
-    }, 2500);
+    }, 5500);
 
     return () => clearTimeout(preloadTimer);
   }, [videos.length, ensureVideoPlays]);
@@ -172,7 +172,7 @@ export function Hero({ videos, title, tagline }: HeroProps) {
               muted
               loop
               playsInline
-              preload={index === 0 ? "auto" : "metadata"}
+              preload={index === 0 ? "auto" : "none"}
               aria-hidden="true"
               onError={() => handleVideoError(index)}
               className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
