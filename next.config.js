@@ -16,6 +16,7 @@ const nextConfig = {
     ],
   },
   experimental: {
+    inlineCss: true,
     optimizePackageImports: ["framer-motion", "react-icons"],
   },
   compiler: {

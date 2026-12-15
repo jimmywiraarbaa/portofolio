@@ -44,6 +44,12 @@ body {
   overflow-x: hidden;
 }
 
+/* Defer layout, paint, and image fetching for offscreen sections */
+.below-fold {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
 /* Smooth scroll container for Lenis */
 html.lenis,
 html.lenis body {

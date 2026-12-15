@@ -1,6 +1,7 @@
 "use client";
 
 import { HTMLAttributes, ReactNode, useEffect, useRef, useState } from "react";
+import { observeElement } from "@/lib/intersectionObserver";
 
 interface FadeInProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
@@ -34,25 +35,7 @@ export function FadeIn({
     const element = ref.current;
     if (!element) return;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsInView(true);
-          if (once) {
-            observer.disconnect();
-          }
-        } else if (!once) {
-          setIsInView(false);
-        }
-      },
-      { threshold }
-    );
-
-    observer.observe(element);
-
-    return () => {
-      observer.disconnect();
-    };
+    return observeElement(element, threshold, once, setIsInView);
   }, [once, threshold]);
 
   return (

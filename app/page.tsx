@@ -114,34 +114,44 @@ export default function HomePage() {
         />
 
         {/* Intro Section */}
-        <Intro
-          heading={INTRO_DATA.heading}
-          subHeading={INTRO_DATA.subHeading}
-          techStack={INTRO_DATA.techStack}
-        />
+        <div className="below-fold">
+          <Intro
+            heading={INTRO_DATA.heading}
+            subHeading={INTRO_DATA.subHeading}
+            techStack={INTRO_DATA.techStack}
+          />
+        </div>
 
         {/* Works Section - Lazy loaded */}
-        <Suspense fallback={null}>
-          <Works works={FEATURED_WORKS} />
-        </Suspense>
+        <div className="below-fold">
+          <Suspense fallback={null}>
+            <Works works={FEATURED_WORKS} />
+          </Suspense>
+        </div>
 
         {/* Education Section - Lazy loaded */}
-        <Suspense fallback={null}>
-          <About heading={EDUCATION_DATA.heading} tabs={EDUCATION_DATA.tabs} />
-        </Suspense>
+        <div className="below-fold">
+          <Suspense fallback={null}>
+            <About heading={EDUCATION_DATA.heading} tabs={EDUCATION_DATA.tabs} />
+          </Suspense>
+        </div>
 
         {/* Contact Section - Lazy loaded */}
-        <Suspense fallback={null}>
-          <Contact
-            email={CONTACT_DATA.email}
-            socialLinks={CONTACT_DATA.socialLinks}
-          />
-        </Suspense>
+        <div className="below-fold">
+          <Suspense fallback={null}>
+            <Contact
+              email={CONTACT_DATA.email}
+              socialLinks={CONTACT_DATA.socialLinks}
+            />
+          </Suspense>
+        </div>
 
         {/* Footer - Lazy loaded */}
-        <Suspense fallback={null}>
-          <Footer name="JIMMY" />
-        </Suspense>
+        <div className="below-fold">
+          <Suspense fallback={null}>
+            <Footer name="JIMMY" />
+          </Suspense>
+        </div>
       </main>
 
       {/* WhatsApp Floating Button */}
