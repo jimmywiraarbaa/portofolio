@@ -14,8 +14,8 @@
 :root {
   --background: #faf9f7;
   --foreground: #1a1a1a;
-  --accent: #8b7355;
-  --muted: #6b6b6b;
+  --accent: #6e5638;
+  --muted: #595959;
 }
 
 .dark {
@@ -42,7 +42,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* Smooth scroll container for Lenis */

@@ -23,7 +23,7 @@ export function Footer({ name, year }: FooterProps) {
             <p className="text-sm text-[var(--muted)]">
               © {currentYear} {name}. All rights reserved.
             </p>
-            <p className="text-sm text-[var(--muted)]/60">
+            <p className="text-sm text-[var(--muted)]">
               Makan man makan, MAKANNNNNN!!
             </p>
           </div>

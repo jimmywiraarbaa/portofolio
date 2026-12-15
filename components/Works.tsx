@@ -124,7 +124,7 @@ function WorkItem({ work, index }: { work: Work; index: number }) {
               />
             ) : (
               <div className="w-full h-full bg-gradient-to-br from-[var(--foreground)]/10 to-[var(--foreground)]/5 flex items-center justify-center">
-                <span className="text-[12vw] md:text-[6vw] text-[var(--muted)]/20 font-sans tracking-tighter">
+                <span aria-hidden="true" className="text-[12vw] md:text-[6vw] text-[var(--muted)]/20 font-sans tracking-tighter">
                   {work.title.charAt(0)}
                 </span>
               </div>
@@ -157,7 +157,7 @@ function WorkItem({ work, index }: { work: Work; index: number }) {
                 style={{ '--tech-color': techColors[tech.toLowerCase()] } as React.CSSProperties}
               >
                 <div
-                  className="absolute inset-0 rounded-full opacity-0 group-hover/tech:opacity-100 transition-all duration-300 scale-90 group-hover/tech:scale-100"
+                  className="absolute inset-0 rounded-full opacity-0 group-hover/tech:opacity-100 transition-[transform,opacity] duration-300 scale-90 group-hover/tech:scale-100"
                   style={{ backgroundColor: 'var(--tech-color)' }}
                 />
                 <Image

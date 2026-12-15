@@ -73,7 +73,7 @@ export function Navbar() {
     <>
       <nav
         className={cn(
-          "fixed top-0 left-0 right-0 z-40 bg-black/20 backdrop-blur-md transition-all duration-500 ease-out",
+          "fixed top-0 left-0 right-0 z-40 bg-black/20 backdrop-blur-md transition-[transform,opacity] duration-500 ease-out",
           isVisible
             ? "translate-y-0 opacity-100 pointer-events-auto"
             : "-translate-y-full opacity-0 pointer-events-none"

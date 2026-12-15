@@ -45,7 +45,7 @@ export function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
-        "fixed bottom-8 right-8 z-50 w-14 h-14 md:w-16 md:h-16 flex items-center justify-center hover:scale-110 transition-all duration-300",
+        "fixed bottom-8 right-8 z-50 w-14 h-14 md:w-16 md:h-16 flex items-center justify-center hover:scale-110 transition-transform duration-300",
         mounted && pastHero
           ? "bg-white text-black rounded-full shadow-lg"
           : "text-white bg-transparent"

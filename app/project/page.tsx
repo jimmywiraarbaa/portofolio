@@ -124,7 +124,7 @@ function ProjectCard({ project, index }: { project: typeof PROJECTS[0]; index: n
             />
           ) : (
             <div className="w-full h-full bg-gradient-to-br from-[var(--foreground)]/10 to-[var(--foreground)]/5 flex items-center justify-center">
-              <span className="text-[15vw] md:text-[8vw] text-[var(--muted)]/20 font-sans tracking-tighter">
+              <span aria-hidden="true" className="text-[15vw] md:text-[8vw] text-[var(--muted)]/20 font-sans tracking-tighter">
                 {project.title.charAt(0)}
               </span>
             </div>
