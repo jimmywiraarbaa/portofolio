@@ -51,7 +51,7 @@ export const PROJECTS: Project[] = [
     title: 'LBS Panel — Lestari Buana Sakti',
     category: 'works.lbs.category',
     description: 'works.lbs.description',
-    image: null,
+    image: '/images/lbs.jpeg',
     tech: ['Laravel', 'Inertia', 'React', 'TypeScript', 'MySQL'],
     url: 'https://lestaribuanasakti.com/',
   },
