@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/material-symbols-jimmy.woff2') format('woff2');
+  unicode-range: U+49-4a, U+4d, U+59, U+69, U+6d, U+79;
+}
+
 :root {
   --background: #faf9f7;
   --foreground: #1a1a1a;

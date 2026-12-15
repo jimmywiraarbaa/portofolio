@@ -8,9 +8,14 @@ import { createPortal } from 'react-dom';
 export function LanguageSelector() {
   const { language, setLanguage } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const languages = [
     { code: 'id', label: 'ID', flag: '🇮🇩' },
@@ -167,8 +172,8 @@ export function LanguageSelector() {
         </motion.span>
       </button>
 
-      {/* Dropdown Portal - renders outside navbar container */}
-      {typeof window !== 'undefined' && createPortal(dropdownContent, document.body)}
+      {/* Dropdown Portal - renders outside navbar container after mount to avoid hydration mismatch */}
+      {mounted && createPortal(dropdownContent, document.body)}
     </div>
   );
 }

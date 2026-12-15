@@ -14,6 +14,7 @@ const config: Config = {
         foreground: "var(--foreground)",
       },
       fontFamily: {
+        "material-symbols": ["'Material Symbols Outlined'", "system-ui", "sans-serif"],
         "dm-sans": ["var(--font-dm-sans)", "system-ui", "sans-serif"],
         sans: ["var(--font-dm-sans)", "system-ui", "sans-serif"],
       },

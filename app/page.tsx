@@ -80,17 +80,15 @@ const CONTACT_DATA = {
   ],
 };
 
-// Hero videos - rotate automatically with WebP posters
+// Hero videos - rotate automatically
 const HERO_VIDEOS = [
   {
     webm: '/videos/hero.webm',
     mp4: '/videos/hero.mp4',
-    poster: '/images/hero-poster.webp',
   },
   {
     webm: '/videos/hero2.webm',
     mp4: '/videos/hero2.mp4',
-    poster: '/images/hero-poster-2.webp',
   },
 ];
 
