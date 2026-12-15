@@ -111,14 +111,6 @@ export default function RootLayout({
             `,
           }}
         />
-        {/* Preload self-hosted subsetted hero title font (980 B) */}
-        <link
-          rel="preload"
-          href="/fonts/material-symbols-jimmy.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
       </head>
       <body className="font-dm-sans antialiased" suppressHydrationWarning>
         <ThemeProvider>

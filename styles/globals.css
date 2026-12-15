@@ -6,8 +6,8 @@
   font-family: 'Material Symbols Outlined';
   font-style: normal;
   font-weight: 300;
-  font-display: swap;
-  src: url('/fonts/material-symbols-jimmy.woff2') format('woff2');
+  font-display: block;
+  src: url('data:font/woff2;base64,d09GMgABAAAAAAPUABAAAAAAB8wAAAN7AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHCgGYD9TVEFUbCcWAGQvLBEICoJUgg8LDgAwcAE2AiQDDgQgBYUcByAbZAbIBJ7n7f79tc+Zi0HoiaD7YMwLqAquqSpTRXX8pZY4f+63vCMkIh1v9LYN3X+ISLIkphlK5QiJnxAPxVoh9IZB7OwS9MFbBQI4DOMPqCXLkrPp3FyxtpX2sJxlOI1JtqNDGUMEWiniiBaFsYp0bPHQ8rS05YT4bLJ8cwWsYRSxlBXpUIe1PqMRhDgx6OplT0EtW5mc3OYlyzMXLhFBgrY1m0WhNtTVrxWNZgw+XYkjaCohURkzZa5CiUvPhAgOcZZAR+lgqJfQIaHsX8ACka4bNHHQzXQVLF0IdKRjFb9PghQKaKCFTWey5rOycMZ8ZZ6YR+a6OWtOm6MkOkxKs460X+i6V7obAmClMKE2pCSazRXEGDoMFESRx2ywfN60eUKwBFNkpxh/jVhaa+317u65sQ7RyqLChkh+frtCKfJcaRfxpBOe1Y6Kw2/fvhVx2fnmzRv3yLt370S7aufr16/diFsy0Z1c5lqOHuxMyHcKJzkDVTtd69ZkuFl1brV6EU4Iv9hyp+pOzYmXr+5UPT9Vfaeq8FZFObMTG3tsTCQSG3tsTPC0/cITfTcsTmnNtAqtBXMzS8e1dpo4OehSPGl2zqJjpceykldvWHZyAFXX1v3YsdBK/Nhx3bW8v+Zbwfd/Zv7wZ5k1/i/ucvXq7qHj+lvjho3bfPUqXJzmUE2DjgQNGhtuZe9UdKTvzmu1D9zJ+3dZ8nTsu6IeEW/bsyemxCgjIgf2uIIoZQx2ify/B7PLM6jnYxcxjHseDe9/4y8+CgaUdZjzW1w91ww/zO1VFNSMeETM/KSfVEH0AalXp3nqBTokRqyhw0yKDnlB585mJFXESISi9P5es4Tzd+TZo+Ss6w+Vy/pEIsyTGRJFexkl0aTzcdxqlkToTSiJMov9ko5MIlvcCYdEgUCcRZAIDjMkip74QY33YQjGo8N8Dp6gwbdc4sAkptDGWlIJWE0LFTSTRw0N1FHPWtIaAg1UVQp9svZtpoblrKaCampYBoxIM8ndWQowMNBqnXbPJlqoJKCZNfiksY611OYNtFJDdecufFd+fCwZyB3A1gi/BrTiM4lxzGQGMyPV2SwnjTSWj4gIysTwraOZWfbq/Y370yQXE9AGy+oCXfUzE5jENHyWExBQRzM1A/iSWcw4fHwWnnLEJ1OANRkMWLMOWE8Exv0Z28zu7xY=') format('woff2');
   unicode-range: U+49-4a, U+4d, U+59, U+69, U+6d, U+79;
 }
 

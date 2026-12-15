@@ -104,9 +104,9 @@ export function Navbar() {
                     <Link
                       href={item.href}
                       className={cn(
-                        "relative text-sm uppercase tracking-[0.15em] text-[var(--muted)]",
-                        "hover:text-[var(--foreground)] transition-colors duration-300",
-                        isActive && "text-[var(--foreground)]"
+                        "relative text-sm uppercase tracking-[0.15em] text-[var(--foreground)] opacity-70",
+                        "hover:opacity-100 transition-opacity duration-300",
+                        isActive && "opacity-100"
                       )}
                     >
                       {item.label}
