@@ -47,6 +47,15 @@ export const PROJECTS: Project[] = [
     urlLabel: 'Website Internal Pemerintah',
   },
   {
+    id: '6',
+    title: 'Simpeg Pemko Padang',
+    category: 'works.simpeg.category',
+    description: 'works.simpeg.description',
+    image: '/images/simpeg.png',
+    tech: ['Laravel', 'Livewire', 'MySQL', 'Keycloak'],
+    urlLabel: 'Website Internal',
+  },
+  {
     id: '1',
     title: 'Padang Mobile',
     category: 'works.padangMobile.category',
@@ -72,14 +81,5 @@ export const PROJECTS: Project[] = [
     image: null,
     tech: ['Next.js', 'React', 'Golang', 'Redis', 'LiveKit', 'Docker'],
     urlLabel: 'Website Internal Pemerintah',
-  },
-  {
-    id: '6',
-    title: 'Simpeg Pemko Padang',
-    category: 'works.simpeg.category',
-    description: 'works.simpeg.description',
-    image: null,
-    tech: ['Laravel', 'Livewire', 'MySQL', 'Keycloak'],
-    urlLabel: 'Website Internal',
   },
 ];
