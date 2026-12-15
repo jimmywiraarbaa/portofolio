@@ -11,7 +11,6 @@ const dmSans = DM_Sans({
   display: "swap",
   preload: true,
   weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
 });
 
 const BASE_URL = "https://jimmywiraarbaa.netlify.app";

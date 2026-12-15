@@ -8,8 +8,11 @@ import { WhatsAppButton } from '@/components/WhatsAppButton';
 import dynamic from 'next/dynamic';
 import { PROJECTS } from '@/lib/projects';
 
-// Lazy load below-the-fold sections (keeps Framer Motion out of critical path)
-const Intro = dynamic(() => import('@/components/Intro').then(mod => ({ default: mod.Intro })));
+// Lazy load below-the-fold sections with height placeholder so Works images stay lazy
+const Intro = dynamic(
+  () => import('@/components/Intro').then(mod => ({ default: mod.Intro })),
+  { loading: () => <div className="min-h-screen" /> }
+);
 const Works = dynamic(() => import('@/components/Works').then(mod => ({ default: mod.Works })));
 const About = dynamic(() => import('@/components/About').then(mod => ({ default: mod.About })));
 const Contact = dynamic(() => import('@/components/Contact').then(mod => ({ default: mod.Contact })));

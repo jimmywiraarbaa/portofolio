@@ -62,7 +62,7 @@ export function Hero({ videos, title, tagline }: HeroProps) {
       video.addEventListener("canplay", handleReady, { once: true });
       video.addEventListener("loadeddata", handleReady, { once: true });
 
-      if (video.networkState === HTMLMediaElement.NETWORK_EMPTY || video.readyState === 0) {
+      if (video.networkState === HTMLMediaElement.NETWORK_EMPTY) {
         video.preload = "auto";
         video.load();
       }
@@ -88,26 +88,12 @@ export function Hero({ videos, title, tagline }: HeroProps) {
     [videos, currentIndex, ensureVideoPlays]
   );
 
-  // Start primary video immediately and warm up secondary videos after initial paint
+  // Start primary video immediately; secondary videos load lazily right before first rotation
   useEffect(() => {
     ensureVideoPlays(0);
+  }, [ensureVideoPlays]);
 
-    if (videos.length <= 1) return;
-
-    const preloadTimer = setTimeout(() => {
-      for (let i = 1; i < videos.length; i++) {
-        const video = videoRefs.current[i];
-        if (video && video.readyState < 2) {
-          video.preload = "auto";
-          video.load();
-        }
-      }
-    }, 5500);
-
-    return () => clearTimeout(preloadTimer);
-  }, [videos.length, ensureVideoPlays]);
-
-  // Auto-rotate videos every 6 seconds, waiting until next video is ready before crossfading
+  // Auto-rotate videos every 8 seconds, waiting until next video is ready before crossfading
   useEffect(() => {
     if (videos.length <= 1) return;
 
@@ -120,13 +106,17 @@ export function Hero({ videos, title, tagline }: HeroProps) {
           return next;
         }
 
-        // If next video isn't buffered yet, trigger load and switch once ready
+        // Load secondary video only when needed, then crossfade once buffered
+        if (nextVideo && nextVideo.preload === "none") {
+          nextVideo.preload = "auto";
+          nextVideo.load();
+        }
         ensureVideoPlays(next, () => {
           setCurrentIndex(next);
         });
         return prev;
       });
-    }, 6000);
+    }, 8000);
 
     return () => clearInterval(interval);
   }, [videos.length, ensureVideoPlays]);
