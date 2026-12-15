@@ -2,6 +2,7 @@
 
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
+import Link from 'next/link';
 import { FadeIn, ScaleIn } from './motion';
 import Image from 'next/image';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -58,15 +59,10 @@ interface WorksProps {
  * - Hover interactions
  */
 export function Works({ works }: WorksProps) {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
   const { t } = useLanguage();
 
   return (
-    <section id="project" ref={ref} className="py-32 md:py-48">
+    <section id="project" className="py-32 md:py-48">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         {/* Section heading */}
         <FadeIn>
@@ -85,12 +81,9 @@ export function Works({ works }: WorksProps) {
         {/* See all project button */}
         <FadeIn delay={0.3}>
           <div className="mt-16 md:mt-24 text-center">
-            <motion.a
+            <Link
               href="/project"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.98 }}
-              transition={{ duration: 0.3, ease: [0.25, 0.4, 0.25, 1] }}
-              className="inline-flex items-center gap-3 px-8 py-4 border border-[var(--foreground)] text-[var(--foreground)] text-sm uppercase tracking-[0.15em] hover:bg-[var(--foreground)] hover:text-[var(--background)] transition-all duration-300"
+              className="group inline-flex items-center gap-3 px-8 py-4 border border-[var(--foreground)] text-[var(--foreground)] text-sm uppercase tracking-[0.15em] hover:bg-[var(--foreground)] hover:text-[var(--background)] hover:scale-105 active:scale-95 transition-all duration-300"
             >
               {t('works.seeAll')}
               <svg
@@ -99,6 +92,7 @@ export function Works({ works }: WorksProps) {
                 viewBox="0 0 20 20"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
                 className="transition-transform duration-300 group-hover:translate-x-1"
               >
                 <path
@@ -109,7 +103,7 @@ export function Works({ works }: WorksProps) {
                   strokeLinejoin="round"
                 />
               </svg>
-            </motion.a>
+            </Link>
           </div>
         </FadeIn>
       </div>

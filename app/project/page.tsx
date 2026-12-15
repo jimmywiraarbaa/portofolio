@@ -1,9 +1,8 @@
 'use client';
 
-import { useState, Suspense } from 'react';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { WhatsAppButton } from '@/components/WhatsAppButton';
@@ -49,7 +48,7 @@ const CONTACT_DATA = {
 
 export default function ProjectPage() {
   const { t } = useLanguage();
-  useLenis({ duration: 1.5 });
+  useLenis({ duration: 1.2 });
 
   return (
     <>

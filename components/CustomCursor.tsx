@@ -1,66 +1,47 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { useEffect, useState, useRef } from 'react';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { useEffect, useState } from 'react';
 
 /**
- * Custom cursor with circle shape and hue blend effect
+ * Custom cursor with circle shape and difference blend effect
  *
- * Features:
- * - Circle shape following mouse
- * - mix-blend-mode: hue for color inversion effect
- * - Smooth movement animation
- * - Hover state expansion
- * - Performance optimized with requestAnimationFrame
+ * Optimizations:
+ * - Only activates on fine-pointer (desktop) devices
+ * - Uses Framer Motion useMotionValue + useSpring instead of React state (0 re-renders on mousemove)
  */
 export function CustomCursor() {
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [enabled, setEnabled] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
-  const rafRef = useRef<number | undefined>(undefined);
-  const positionRef = useRef({ x: 0, y: 0 });
+
+  const cursorX = useMotionValue(-100);
+  const cursorY = useMotionValue(-100);
+  const smoothX = useSpring(cursorX, { stiffness: 500, damping: 28, mass: 0.5 });
+  const smoothY = useSpring(cursorY, { stiffness: 500, damping: 28, mass: 0.5 });
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      // Store position immediately
-      positionRef.current = { x: e.clientX, y: e.clientY };
+    const mediaQuery = window.matchMedia('(pointer: fine) and (min-width: 768px)');
+    if (!mediaQuery.matches) return;
 
-      // Throttle state updates using requestAnimationFrame
-      if (!rafRef.current) {
-        rafRef.current = requestAnimationFrame(() => {
-          setMousePosition(positionRef.current);
-          rafRef.current = undefined;
-        });
-      }
+    setEnabled(true);
+
+    const handleMouseMove = (e: MouseEvent) => {
+      cursorX.set(e.clientX - 12);
+      cursorY.set(e.clientY - 12);
     };
 
     const handleMouseOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (
-        target.tagName === 'A' ||
-        target.tagName === 'BUTTON' ||
-        target.closest('a') ||
-        target.closest('button')
-      ) {
-        setIsHovering(true);
-      } else {
-        setIsHovering(false);
-      }
+      const target = e.target as HTMLElement | null;
+      const hoveringInteractive = Boolean(
+        target &&
+          (target.tagName === 'A' ||
+            target.tagName === 'BUTTON' ||
+            target.closest('a') ||
+            target.closest('button'))
+      );
+      setIsHovering((prev) => (prev === hoveringInteractive ? prev : hoveringInteractive));
     };
 
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    window.addEventListener('mouseover', handleMouseOver, { passive: true });
-
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseover', handleMouseOver);
-      if (rafRef.current) {
-        cancelAnimationFrame(rafRef.current);
-      }
-    };
-  }, []);
-
-  // Hide default cursor on desktop
-  useEffect(() => {
     const handleMouseEnter = () => {
       document.body.style.cursor = 'none';
     };
@@ -69,43 +50,40 @@ export function CustomCursor() {
       document.body.style.cursor = 'auto';
     };
 
+    document.body.style.cursor = 'none';
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    window.addEventListener('mouseover', handleMouseOver, { passive: true });
     document.addEventListener('mouseenter', handleMouseEnter);
     document.addEventListener('mouseleave', handleMouseLeave);
 
-    // Set initial cursor
-    document.body.style.cursor = 'none';
-
     return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseover', handleMouseOver);
       document.removeEventListener('mouseenter', handleMouseEnter);
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.body.style.cursor = 'auto';
     };
-  }, []);
+  }, [cursorX, cursorY]);
+
+  if (!enabled) return null;
 
   return (
-    <>
-      {/* Main cursor circle filled */}
-      <motion.div
-        className="fixed top-0 left-0 w-6 h-6 rounded-full bg-white pointer-events-none z-[9998] hidden md:block"
-        style={{
-          mixBlendMode: 'difference',
-          x: mousePosition.x - 12,
-          y: mousePosition.y - 12,
-        }}
-        animate={{
-          scale: isHovering ? 1.5 : 1,
-        }}
-        transition={{
-          type: 'spring',
-          stiffness: 500,
-          damping: 28,
-          scale: {
-            type: 'spring',
-            stiffness: 300,
-            damping: 20,
-          },
-        }}
-      />
-    </>
+    <motion.div
+      aria-hidden="true"
+      className="fixed top-0 left-0 w-6 h-6 rounded-full bg-white pointer-events-none z-[9998]"
+      style={{
+        mixBlendMode: 'difference',
+        x: smoothX,
+        y: smoothY,
+      }}
+      animate={{
+        scale: isHovering ? 1.5 : 1,
+      }}
+      transition={{
+        type: 'spring',
+        stiffness: 300,
+        damping: 20,
+      }}
+    />
   );
 }

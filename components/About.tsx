@@ -58,10 +58,16 @@ export function About({ heading, tabs }: AboutProps) {
 
         {/* Tabs */}
         <FadeIn delay={0.2}>
-          <div className="flex flex-wrap justify-center md:justify-start gap-6 md:gap-24 lg:gap-40 mb-6 md:mb-8">
+          <div
+            role="tablist"
+            aria-label={t('education.heading')}
+            className="flex flex-wrap justify-center md:justify-start gap-6 md:gap-24 lg:gap-40 mb-6 md:mb-8"
+          >
             {tabs.map((tab) => (
               <button
                 key={tab.id}
+                role="tab"
+                aria-selected={activeTab === tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`relative pb-2 text-lg md:text-3xl lg:text-4xl font-medium transition-all duration-300 ${
                   activeTab === tab.id
@@ -105,15 +111,17 @@ export function About({ heading, tabs }: AboutProps) {
                 {currentTab.image.startsWith('http') ? (
                   <img
                     src={currentTab.image}
-                    alt={currentTab.label}
+                    alt={t(currentTab.label)}
                     width="320"
                     height="320"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-contain p-8"
                   />
                 ) : (
                   <Image
                     src={currentTab.image}
-                    alt={currentTab.label}
+                    alt={t(currentTab.label)}
                     fill
                     className="object-contain p-8 invert"
                     sizes="(max-width: 768px) 256px, 320px"
@@ -151,11 +159,11 @@ export function About({ heading, tabs }: AboutProps) {
                 >
                   <Image
                     src={currentTab.image}
-                    alt={currentTab.label}
+                    alt={t(currentTab.label)}
                     fill
                     className="object-cover -rotate-90 scale-125"
                     sizes="(max-width: 768px) 100vw, 50vw"
-                    priority
+                    loading="lazy"
                   />
                   {/* Overlay gradient */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />

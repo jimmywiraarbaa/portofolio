@@ -13,9 +13,9 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { label: "Project", href: "#project" },
-  { label: "Education", href: "#education" },
-  { label: "Contact", href: "#contact" },
+  { label: "Project", href: "/#project" },
+  { label: "Education", href: "/#education" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 /**
@@ -31,47 +31,44 @@ const navItems: NavItem[] = [
  * - Burger menu on mobile
  */
 export function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isPastHero, setIsPastHero] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  // Single unified RAF-throttled scroll handler for visibility and active section
   useEffect(() => {
     setMounted(true);
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-      setIsPastHero(window.scrollY > window.innerHeight);
-    };
+    const sections = navItems.map((item) => item.href.replace(/^\/?#/, ""));
+    let ticking = false;
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll(); // Check initial state
+    const updateOnScroll = () => {
+      ticking = false;
+      const pastHero = window.scrollY > window.innerHeight;
+      setIsPastHero((prev) => (prev === pastHero ? prev : pastHero));
 
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // Track active section for highlight
-  useEffect(() => {
-    const sections = navItems.map((item) => item.href.substring(1));
-
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + window.innerHeight / 2; // Middle of viewport
-
-      // Find which section is currently in view
+      const scrollPosition = window.scrollY + window.innerHeight / 2;
       for (const id of sections) {
         const element = document.getElementById(id);
         if (element) {
           const { offsetTop, offsetHeight } = element;
           if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-            setActiveSection(id);
+            setActiveSection((prev) => (prev === id ? prev : id));
             break;
           }
         }
       }
     };
 
+    const handleScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateOnScroll);
+      }
+    };
+
     window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll(); // Check initial state
+    updateOnScroll();
 
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -109,20 +106,22 @@ export function Navbar() {
 
             {/* Desktop Navigation Links */}
             <ul className="hidden md:flex items-center gap-8 md:gap-12">
-              {navItems.map((item) => (
+              {navItems.map((item) => {
+                const sectionId = item.href.replace(/^\/?#/, "");
+                return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     className={cn(
                       "relative text-sm uppercase tracking-[0.15em] text-[var(--muted)]",
                       "hover:text-[var(--foreground)] transition-colors duration-300",
-                      activeSection === item.href.substring(1) &&
+                      activeSection === sectionId &&
                         "text-[var(--foreground)]"
                     )}
                   >
                     {item.label}
                     {/* Active indicator */}
-                    {activeSection === item.href.substring(1) && (
+                    {activeSection === sectionId && (
                       <motion.span
                         layoutId="activeNav"
                         className="absolute -bottom-1 left-0 right-0 h-px bg-[var(--foreground)]"
@@ -131,7 +130,8 @@ export function Navbar() {
                     )}
                   </Link>
                 </li>
-              ))}
+                );
+              })}
             </ul>
 
             {/* Language Selector & Theme Toggle */}
@@ -145,6 +145,7 @@ export function Navbar() {
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="md:hidden flex flex-col items-center justify-center w-8 h-8 gap-1.5 text-[var(--foreground)]"
               aria-label="Toggle menu"
+              aria-expanded={isMobileMenuOpen}
             >
               <motion.span
                 animate={isMobileMenuOpen ? { rotate: 45, y: 8 } : { rotate: 0, y: 0 }}
@@ -212,7 +213,7 @@ export function Navbar() {
                     className={cn(
                       "relative text-4xl uppercase tracking-[0.15em] text-[var(--muted)]",
                       "hover:text-[var(--foreground)] transition-colors duration-300",
-                      activeSection === item.href.substring(1) &&
+                      activeSection === item.href.replace(/^\/?#/, "") &&
                         "text-[var(--foreground)]"
                     )}
                   >

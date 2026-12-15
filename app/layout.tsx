@@ -101,22 +101,17 @@ export default function RootLayout({
             `,
           }}
         />
-        {/* Preconnect to font domains */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" />
-        {/* Preload critical LCP image */}
-        <link rel="preload" href="/images/edu-formal.jpg" as="image" />
-        {/* Load Material Symbols with display=swap for non-blocking */}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" />
+        {/* Preload critical hero poster image for fast LCP */}
+        <link rel="preload" href="/images/hero-poster.webp" as="image" type="image/webp" fetchPriority="high" />
         <link rel="icon" type="image/png" href="/images/cool-duck.png" />
       </head>
-      <ThemeProvider>
-        <LanguageProvider>
-          <body className="font-dm-sans antialiased" suppressHydrationWarning>
+      <body className="font-dm-sans antialiased" suppressHydrationWarning>
+        <ThemeProvider>
+          <LanguageProvider>
             {children}
-          </body>
-        </LanguageProvider>
-      </ThemeProvider>
+          </LanguageProvider>
+        </ThemeProvider>
+      </body>
     </html>
   );
 }

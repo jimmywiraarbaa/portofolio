@@ -3,32 +3,31 @@
 import { useEffect, useRef } from "react";
 import Lenis from "@studio-freight/lenis";
 
-/**
- * Custom hook to integrate Lenis smooth scrolling with Framer Motion
- *
- * This hook:
- * - Initializes Lenis smooth scrolling
- * - Syncs RAF with Framer Motion's scroll tracking
- * - Handles cleanup on unmount
- * - Respects prefers-reduced-motion
- * - Handles anchor link clicks for smooth scrolling
- *
- * @param root - Root element for scroll container (default: body)
- * @param duration - Smooth scroll duration in seconds (default: 1.5)
- */
-export function useLenis({
-  root,
-  duration = 1.5,
-  easing = (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-}: {
-  root?: HTMLElement;
+const DEFAULT_EASING = (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t));
+
+interface UseLenisOptions {
   duration?: number;
   easing?: (t: number) => number;
-} = {}) {
+}
+
+/**
+ * Custom hook to integrate Lenis smooth scrolling cleanly without re-initializing on re-renders.
+ *
+ * Fixes:
+ * - Stable default easing function reference so Lenis isn't destroyed/recreated on every parent re-render
+ * - Uses Lenis v1 API (smoothWheel: true, native touch scrolling)
+ * - Pauses RAF loop when tab is hidden
+ * - Smooth anchor scrolling for same-page hash links
+ */
+export function useLenis({
+  duration = 1.2,
+  easing = DEFAULT_EASING,
+}: UseLenisOptions = {}) {
   const lenisRef = useRef<Lenis | null>(null);
+  const easingRef = useRef(easing);
+  easingRef.current = easing;
 
   useEffect(() => {
-    // Check for reduced motion preference
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -37,54 +36,78 @@ export function useLenis({
       return;
     }
 
-    // Initialize Lenis
     const lenis = new Lenis({
       duration,
-      easing,
-      smooth: true,
-      smoothTouch: false,
+      easing: (t: number) => easingRef.current(t),
+      orientation: "vertical",
+      gestureOrientation: "vertical",
+      smoothWheel: true,
+      wheelMultiplier: 1,
+      touchMultiplier: 1.5,
       infinite: false,
-      root,
-    } as any);
+    });
 
     lenisRef.current = lenis;
 
-    // Handle anchor link clicks for smooth scrolling
+    // Handle same-page anchor link clicks for smooth scrolling
     const handleClick = (e: MouseEvent) => {
       const anchor = (e.target as HTMLElement).closest("a");
       if (
         anchor &&
         anchor.hash &&
-        anchor.origin === window.location.origin
+        anchor.origin === window.location.origin &&
+        anchor.pathname === window.location.pathname
       ) {
-        e.preventDefault();
         const id = anchor.hash.slice(1);
         const element = document.getElementById(id);
         if (element) {
-          lenis.scrollTo(element);
+          e.preventDefault();
+          lenis.scrollTo(element, { offset: 0, duration });
         }
       }
     };
 
     document.addEventListener("click", handleClick);
 
-    // Sync with Framer Motion's scroll tracking
-    let rafId: number;
+    let rafId: number | null = null;
 
-    function raf(time: number) {
+    const raf = (time: number) => {
       lenis.raf(time);
       rafId = requestAnimationFrame(raf);
-    }
-
-    rafId = requestAnimationFrame(raf);
-
-    // Cleanup
-    return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-      document.removeEventListener("click", handleClick);
     };
-  }, [root, duration, easing]);
+
+    const startRaf = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(raf);
+      }
+    };
+
+    const stopRaf = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopRaf();
+      } else {
+        startRaf();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    startRaf();
+
+    return () => {
+      stopRaf();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      document.removeEventListener("click", handleClick);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, [duration]);
 
   return lenisRef;
 }

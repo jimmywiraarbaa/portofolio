@@ -1,22 +1,23 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { Suspense } from 'react';
 import { useLenis } from '@/hooks/useLenis';
-import { usePreloadMedia, useFontPreload } from '@/hooks/usePreloadMedia';
-import { LoadingScreen } from '@/components/LoadingScreen';
 import { Navbar } from '@/components/Navbar';
 import { Hero } from '@/components/Hero';
 import { Intro } from '@/components/Intro';
 import { WhatsAppButton } from '@/components/WhatsAppButton';
-import { CustomCursor } from '@/components/CustomCursor';
 import dynamic from 'next/dynamic';
 import { PROJECTS } from '@/lib/projects';
 
-// Lazy load large sections below the fold
+// Lazy load below-the-fold sections and desktop-only cursor
 const Works = dynamic(() => import('@/components/Works').then(mod => ({ default: mod.Works })));
 const About = dynamic(() => import('@/components/About').then(mod => ({ default: mod.About })));
 const Contact = dynamic(() => import('@/components/Contact').then(mod => ({ default: mod.Contact })));
 const Footer = dynamic(() => import('@/components/Footer').then(mod => ({ default: mod.Footer })));
+const CustomCursor = dynamic(
+  () => import('@/components/CustomCursor').then(mod => ({ default: mod.CustomCursor })),
+  { ssr: false }
+);
 
 const FEATURED_WORKS = PROJECTS.slice(0, 3);
 
@@ -79,87 +80,34 @@ const CONTACT_DATA = {
   ],
 };
 
-// Hero videos - will rotate automatically
+// Hero videos - rotate automatically with WebP posters
 const HERO_VIDEOS = [
   {
     webm: '/videos/hero.webm',
     mp4: '/videos/hero.mp4',
-    poster: '/images/hero-poster.jpg',
+    poster: '/images/hero-poster.webp',
   },
   {
     webm: '/videos/hero2.webm',
     mp4: '/videos/hero2.mp4',
-    poster: '/images/hero-poster-2.jpg',
+    poster: '/images/hero-poster-2.webp',
   },
 ];
 
-/**
- * Main portfolio page
- *
- * Features:
- * - Video hero with loading state
- * - Lenis smooth scrolling
- * - Scroll-triggered animations
- * - Loading screen with percentage
- */
 export default function HomePage() {
-  const [isLoadingComplete, setIsLoadingComplete] = useState(false);
-  const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
-
   // Initialize Lenis smooth scrolling
-  useLenis({ duration: 1.5 });
-
-  // Preload only the first video initially for faster load time
-  const { progress, isLoaded } = usePreloadMedia(
-    [{
-      type: 'video' as const,
-      src: HERO_VIDEOS[0].webm,
-      fallback: HERO_VIDEOS[0].mp4,
-      poster: HERO_VIDEOS[0].poster,
-    }],
-    1000 // Reduced minimum delay
-  );
-
-  // Auto-rotate videos every 6 seconds
-  useEffect(() => {
-    if (!isLoadingComplete) return;
-
-    const interval = setInterval(() => {
-      setCurrentVideoIndex((prev) => (prev + 1) % HERO_VIDEOS.length);
-    }, 6000); // Change video every 6 seconds
-
-    return () => clearInterval(interval);
-  }, [isLoadingComplete]);
-
-  // Preload fonts
-  const fontsLoaded = useFontPreload(['DM Sans']);
-
-  // All assets loaded when video and fonts are ready
-  const allAssetsLoaded = isLoaded && fontsLoaded;
-
-  // Handle loading complete
-  const handleLoadingComplete = () => {
-    setIsLoadingComplete(true);
-  };
+  useLenis({ duration: 1.2 });
 
   return (
     <>
-      {/* Loading Screen - non-blocking overlay */}
-      <LoadingScreen
-        progress={progress}
-        isLoaded={allAssetsLoaded}
-        onComplete={handleLoadingComplete}
-      />
-
       {/* Navbar */}
       <Navbar />
 
-      {/* Main Content - always visible */}
+      {/* Main Content */}
       <main>
         {/* Hero Section */}
         <Hero
           videos={HERO_VIDEOS}
-          currentIndex={currentVideoIndex}
           title="JIMMY"
           tagline="Smart Digital Solutions for Modern Business"
         />
@@ -198,7 +146,7 @@ export default function HomePage() {
       {/* WhatsApp Floating Button */}
       <WhatsAppButton />
 
-      {/* Custom Cursor */}
+      {/* Custom Cursor (desktop only, lazy loaded) */}
       <CustomCursor />
     </>
   );
