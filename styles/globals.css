@@ -83,6 +83,39 @@ html.lenis body {
   }
 }
 
+/* Cinematic wipe transition for light/dark mode (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-transition="dark"]::view-transition-new(root) {
+  animation: theme-wipe-down 0.55s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+html[data-theme-transition="light"]::view-transition-new(root) {
+  animation: theme-wipe-up 0.55s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+@keyframes theme-wipe-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes theme-wipe-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
 /* Selection styling */
 ::selection {
   background-color: var(--accent);
