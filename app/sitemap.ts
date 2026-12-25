@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { PROJECTS } from '@/lib/projects';
 
 const BASE_URL = 'https://jimmywiraarbaa.netlify.app';
 
@@ -18,5 +19,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.8,
     },
+    ...PROJECTS.map((project) => ({
+      url: `${BASE_URL}/project/${project.slug}`,
+      lastModified,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    })),
   ];
 }

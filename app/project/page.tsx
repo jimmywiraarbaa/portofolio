@@ -10,42 +10,7 @@ import { FadeIn } from '@/components/motion/FadeIn';
 import { ScaleIn } from '@/components/motion/ScaleIn';
 import { useLenis } from '@/hooks/useLenis';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { PROJECTS } from '@/lib/projects';
-
-const techColors: Record<string, string> = {
-  laravel: '#F53002',
-  react: '#57C4DC',
-  golang: '#79D4FD',
-  mysql: '#F29111',
-  postgresql: '#336791',
-  postman: '#FF6C37',
-  flutter: '#17B9FD',
-  nextjs: '#000000',
-  python: '#F7CA3F',
-  docker: '#2496ED',
-  inertia: '#9553E9',
-  keycloak: '#4D4D4D',
-  livekit: '#FFFFFF',
-  livewire: '#4E56A6',
-  redis: '#FF4438',
-  typescript: '#3178C6',
-  pgvector: '#336791',
-};
-
-// Normalisasi nama tech -> nama file svg di /logos (mis. "Next.js" -> "nextjs")
-function techIconSrc(tech: string): string {
-  const slug = tech.toLowerCase().replace(/[\s.]/g, '');
-  return `/logos/${slug}.svg`;
-}
-
-const CONTACT_DATA = {
-  email: 'jimmywiraarbaa03@gmail.com',
-  socialLinks: [
-    { name: 'Instagram', url: 'https://www.instagram.com/wiraarbaa_' },
-    { name: 'LinkedIn', url: 'https://www.linkedin.com/in/jimmy-wira-arbaa/' },
-    { name: 'Github', url: 'https://github.com/jimmywiraarbaa' },
-  ],
-};
+import { PROJECTS, TECH_COLORS, techIconSrc } from '@/lib/projects';
 
 export default function ProjectPage() {
   const { t } = useLanguage();
@@ -102,7 +67,7 @@ export default function ProjectPage() {
 }
 
 function ProjectCard({ project, index }: { project: typeof PROJECTS[0]; index: number }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const isEven = index % 2 === 0;
 
   return (
@@ -113,13 +78,16 @@ function ProjectCard({ project, index }: { project: typeof PROJECTS[0]; index: n
         }`}
       >
         {/* Image or Dummy */}
-        <div className="relative w-full md:w-3/5 aspect-[4/3] overflow-hidden bg-[var(--muted)]/10 rounded-lg">
+        <Link
+          href={`/project/${project.slug}`}
+          className="group relative w-full md:w-3/5 aspect-[4/3] overflow-hidden bg-[var(--muted)]/10 rounded-lg block"
+        >
           {project.image ? (
             <Image
               src={project.image}
               alt={project.title}
               fill
-              className="object-cover"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
               sizes="(max-width: 768px) 100vw, 60vw"
             />
           ) : (
@@ -130,7 +98,7 @@ function ProjectCard({ project, index }: { project: typeof PROJECTS[0]; index: n
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
-        </div>
+        </Link>
 
         {/* Content */}
         <div className={`w-full md:w-2/5 ${isEven ? 'md:text-left' : 'md:text-right'}`}>
@@ -138,7 +106,12 @@ function ProjectCard({ project, index }: { project: typeof PROJECTS[0]; index: n
             {t(project.category)}
           </span>
           <h2 className="text-2xl md:text-4xl lg:text-5xl font-sans text-[var(--foreground)] mb-4 leading-tight">
-            {project.title}
+            <Link
+              href={`/project/${project.slug}`}
+              className="hover:opacity-75 transition-opacity duration-300"
+            >
+              {project.title}
+            </Link>
           </h2>
           <p className="text-base md:text-lg text-[var(--muted)] mb-6 leading-relaxed">
             {t(project.description)}
@@ -150,7 +123,7 @@ function ProjectCard({ project, index }: { project: typeof PROJECTS[0]; index: n
               <div
                 key={tech}
                 className="w-8 h-8 relative flex items-center justify-center group"
-                style={{ '--tech-color': techColors[tech.toLowerCase()] } as React.CSSProperties}
+                style={{ '--tech-color': TECH_COLORS[tech.toLowerCase()] } as React.CSSProperties}
               >
                 <div
                   className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 scale-90 group-hover:scale-100"
@@ -166,27 +139,38 @@ function ProjectCard({ project, index }: { project: typeof PROJECTS[0]; index: n
             ))}
           </div>
 
-          {/* Link or Status */}
-          {project.url && (
-            <a
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex items-center gap-2 text-sm text-[var(--accent)] hover:text-[var(--foreground)] transition-colors ${
-                isEven ? '' : 'md:flex-row-reverse'
-              }`}
+          {/* Detail & External Links */}
+          <div
+            className={`flex flex-wrap items-center gap-x-5 gap-y-3 ${
+              isEven ? 'md:justify-start' : 'md:justify-end'
+            }`}
+          >
+            <Link
+              href={`/project/${project.slug}`}
+              className="inline-flex items-center gap-2 text-sm uppercase tracking-[0.12em] text-[var(--foreground)] hover:text-[var(--accent)] transition-colors"
             >
-              <span className="underline">{project.url.replace(/^https?:\/\//, '')}</span>
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M3 3H11V11M11 3L4 10M11 3H6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </a>
-          )}
-          {project.urlLabel && !project.url && (
-            <span className="inline-block text-sm text-[var(--muted)] px-4 py-2 border border-[var(--muted)]/20 rounded-full">
-              {project.urlLabel}
-            </span>
-          )}
+              {language === 'id' ? 'Lihat Detail' : 'View Detail'}
+              <span aria-hidden="true">→</span>
+            </Link>
+            {project.url && (
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-sm text-[var(--accent)] hover:text-[var(--foreground)] transition-colors"
+              >
+                <span className="underline">{project.url.replace(/^https?:\/\//, '')}</span>
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3 3H11V11M11 3L4 10M11 3H6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </a>
+            )}
+            {project.urlLabel && !project.url && (
+              <span className="inline-block text-sm text-[var(--muted)] px-4 py-2 border border-[var(--muted)]/20 rounded-full">
+                {project.urlLabel}
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </ScaleIn>

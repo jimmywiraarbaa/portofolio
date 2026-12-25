@@ -6,45 +6,10 @@ import { ScaleIn } from './motion/ScaleIn';
 import Image from 'next/image';
 import { useLanguage } from '@/contexts/LanguageContext';
 
-// Tech stack brand colors
-const techColors: Record<string, string> = {
-  laravel: '#F53002',
-  react: '#57C4DC',
-  golang: '#79D4FD',
-  mysql: '#F29111',
-  postgresql: '#336791',
-  postman: '#FF6C37',
-  flutter: '#17B9FD',
-  nextjs: '#000000',
-  python: '#F7CA3F',
-  docker: '#2496ED',
-  inertia: '#9553E9',
-  keycloak: '#4D4D4D',
-  livekit: '#FFFFFF',
-  livewire: '#4E56A6',
-  redis: '#FF4438',
-  typescript: '#3178C6',
-  pgvector: '#336791',
-};
-
-function techIconSrc(tech: string): string {
-  const slug = tech.toLowerCase().replace(/[\s.]/g, '');
-  return `/logos/${slug}.svg`;
-}
-
-interface Work {
-  id: string;
-  title: string;
-  category: string;
-  description: string;
-  image: string | null;
-  tech: string[];
-  url?: string;
-  urlLabel?: string;
-}
+import { Project, TECH_COLORS, techIconSrc } from '@/lib/projects';
 
 interface WorksProps {
-  works: Work[];
+  works: Project[];
 }
 
 export function Works({ works }: WorksProps) {
@@ -100,9 +65,9 @@ export function Works({ works }: WorksProps) {
   );
 }
 
-function WorkItem({ work, index }: { work: Work; index: number }) {
+function WorkItem({ work, index }: { work: Project; index: number }) {
   const isEven = index % 2 === 0;
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   return (
     <ScaleIn delay={index * 0.1}>
@@ -112,7 +77,10 @@ function WorkItem({ work, index }: { work: Work; index: number }) {
         } flex flex-col md:flex-row gap-8 md:gap-16 items-center`}
       >
         {/* Image */}
-        <div className="relative w-full md:w-2/3 aspect-[4/3] overflow-hidden bg-[var(--muted)]/10">
+        <Link
+          href={`/project/${work.slug}`}
+          className="relative w-full md:w-2/3 aspect-[4/3] overflow-hidden bg-[var(--muted)]/10 block"
+        >
           <div className="relative w-full h-full transition-transform duration-700 ease-out group-hover:scale-105">
             {work.image ? (
               <Image
@@ -133,7 +101,7 @@ function WorkItem({ work, index }: { work: Work; index: number }) {
 
           {/* Overlay on hover */}
           <div className="absolute inset-0 bg-[var(--foreground)]/0 group-hover:bg-[var(--foreground)]/5 transition-colors duration-500" />
-        </div>
+        </Link>
 
         {/* Content */}
         <div
@@ -145,7 +113,12 @@ function WorkItem({ work, index }: { work: Work; index: number }) {
             {t(work.category)}
           </span>
           <h3 className="text-3xl md:text-4xl lg:text-5xl font-sans text-[var(--foreground)] mb-4">
-            {work.title}
+            <Link
+              href={`/project/${work.slug}`}
+              className="hover:opacity-75 transition-opacity duration-300"
+            >
+              {work.title}
+            </Link>
           </h3>
           <p className="text-[var(--muted)] text-lg mb-6">{t(work.description)}</p>
           {/* Tech logos */}
@@ -154,7 +127,7 @@ function WorkItem({ work, index }: { work: Work; index: number }) {
               <div
                 key={tech}
                 className="w-8 h-8 relative flex items-center justify-center group/tech"
-                style={{ '--tech-color': techColors[tech.toLowerCase()] } as React.CSSProperties}
+                style={{ '--tech-color': TECH_COLORS[tech.toLowerCase()] } as React.CSSProperties}
               >
                 <div
                   className="absolute inset-0 rounded-full opacity-0 group-hover/tech:opacity-100 transition-[transform,opacity] duration-300 scale-90 group-hover/tech:scale-100"
@@ -169,25 +142,36 @@ function WorkItem({ work, index }: { work: Work; index: number }) {
               </div>
             ))}
           </div>
-          {work.url && (
-            <div className={`mt-6 ${!isEven ? 'md:text-right' : ''}`}>
+          <div
+            className={`mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 ${
+              isEven ? 'md:justify-start' : 'md:justify-end'
+            }`}
+          >
+            <Link
+              href={`/project/${work.slug}`}
+              className="inline-flex items-center gap-2 text-sm uppercase tracking-[0.12em] text-[var(--foreground)] hover:text-[var(--accent)] transition-colors"
+            >
+              {language === 'id' ? 'Lihat Detail' : 'View Detail'}
+              <span aria-hidden="true">→</span>
+            </Link>
+            {work.url && (
               <a
                 href={work.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-sm text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
               >
-                Link: <span className="text-[var(--accent)] underline">{work.url.replace(/^https?:\/\//, '')}</span>
+                <span className="text-[var(--accent)] underline">
+                  {work.url.replace(/^https?:\/\//, '')}
+                </span>
               </a>
-            </div>
-          )}
-          {work.urlLabel && !work.url && (
-            <div className={`mt-6 ${!isEven ? 'md:text-right' : ''}`}>
+            )}
+            {work.urlLabel && !work.url && (
               <span className="text-sm text-[var(--muted)]">
                 {work.urlLabel}
               </span>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </ScaleIn>
