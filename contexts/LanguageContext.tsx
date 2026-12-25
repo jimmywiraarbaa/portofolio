@@ -66,6 +66,9 @@ const translations = {
     'works.simpeg.category': 'Website Internal',
     'works.simpeg.description':
       'Sistem Informasi Manajemen Pegawai Pemko Padang — terintegrasi SIASN BKN & e-Sign BSrE dengan service engine workflow.',
+    'works.pdcc.category': 'Dashboard Pemerintah',
+    'works.pdcc.description':
+      'Dashboard pengendalian pembangunan Kota Padang — monitoring realisasi fisik & keuangan (RFK), deteksi dini deviasi (red flag), pemetaan kontrak, dan tindak lanjut OPD dalam satu sistem terintegrasi.',
 
     // Project page
     'project.title': 'Project Experience',
@@ -149,6 +152,9 @@ const translations = {
     'works.simpeg.category': 'Internal Website',
     'works.simpeg.description':
       'Civil servant management system for Padang City Government — SIASN BKN & e-Sign BSrE integration with a workflow service engine.',
+    'works.pdcc.category': 'Government Dashboard',
+    'works.pdcc.description':
+      'Development control dashboard for Padang City Government — physical & financial realization (RFK) monitoring, configurable red-flag deviation alerts, contract tracking, and agency follow-ups in one integrated system.',
 
     // Project page
     'project.title': 'Project Experience',

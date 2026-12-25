@@ -11,6 +11,15 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
+    id: '9',
+    title: 'Padang Development Control Center',
+    category: 'works.pdcc.category',
+    description: 'works.pdcc.description',
+    image: '/images/pdcc.jpeg',
+    tech: ['React', 'TypeScript', 'Golang', 'PostgreSQL', 'Docker'],
+    url: 'https://dcc.padang.go.id/',
+  },
+  {
     id: '4',
     title: 'R5M Panel — Erlimaem',
     category: 'works.r5m.category',
